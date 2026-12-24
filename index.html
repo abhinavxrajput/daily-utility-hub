@@ -1,23 +1,143 @@
-✦ Daily Utility Hub
-Simple tools for everyday life.
 
-Quick Calculator
-First number
- 
-Second number
-Add + Subtract − Multiply × Divide ÷
-Your result appears here.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Utility Hub</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:22px;
+ background:#090711;
+ color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{text-align:center;padding:25px 0}
+header h1{font-size:30px;color:#b58aff;margin:8px}
+header p{color:#aaa}
+.tag{color:#c5a5ff;font-size:13px}
+.container{max-width:650px;margin:auto}
+.card{
+ background:#171322;
+ border:1px solid #35264d;
+ border-radius:18px;
+ padding:20px;
+ margin:18px 0;
+ box-shadow:0 5px 20px #0005;
+}
+h2{font-size:19px;color:#c6a3ff;margin-top:0}
+input,textarea{
+ width:100%;padding:13px;margin:9px 0;
+ background:#0d0a16;color:white;
+ border:1px solid #493568;border-radius:10px;
+ font-size:15px;outline:none;
+}
+textarea{min-height:110px;resize:vertical}
+button{
+ background:linear-gradient(120deg,#7639d8,#ad65ff);
+ border:0;color:white;padding:12px 17px;
+ border-radius:10px;font-weight:bold;
+ margin:5px 3px;cursor:pointer;
+}
+button:active{opacity:.8}
+.result{
+ background:#0c0914;padding:13px;
+ border-radius:10px;color:#d4baff;
+ overflow-wrap:anywhere;margin-top:10px;
+}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="tag">✦ YOUR EVERYDAY TOOLKIT</div>
+<h1>Daily Utility Hub</h1>
+<p>Simple tools. Smarter everyday life.</p>
+</header>
 
-Word Counter
-Write something...
+<div class="card">
+<h2>🧮 Quick Calculator</h2>
+<input type="number" id="n1" placeholder="First number">
+<input type="number" id="n2" placeholder="Second number">
+<button onclick="calc('+')">Add +</button>
+<button onclick="calc('-')">Subtract −</button>
+<button onclick="calc('*')">Multiply ×</button>
+<button onclick="calc('/')">Divide ÷</button>
+<div class="result" id="answer">Your result appears here.</div>
+</div>
 
-0 words | 0 characters
+<div class="card">
+<h2>📝 Word Counter</h2>
+<textarea id="words" placeholder="Write something..." oninput="countWords()"></textarea>
+<div class="result" id="count">0 words | 0 characters</div>
+</div>
 
-Password Generator
-Generate Password 
-Your password
-Daily Notes
-Write your notes...
+<div class="card">
+<h2>🔐 Password Generator</h2>
+<input type="number" id="length" value="12" min="4" max="64" placeholder="Password length">
+<button onclick="generate()">Generate Password</button>
+<div class="result" id="password">Your password appears here.</div>
+<button onclick="copyPassword()">Copy Password</button>
+</div>
 
- Save Notes
-Made with care | Daily Utility Hub
+<div class="card">
+<h2>📒 Daily Notes</h2>
+<textarea id="notes" placeholder="Write your notes here..."></textarea>
+<button onclick="saveNotes()">Save Notes</button>
+<button onclick="clearNotes()">Clear Notes</button>
+<div class="result" id="saved">Your notes stay on this device.</div>
+</div>
+
+<footer>Made with ♥ | Daily Utility Hub</footer>
+</div>
+
+<script>
+function calc(op){
+ let a=Number(document.getElementById('n1').value);
+ let b=Number(document.getElementById('n2').value);
+ if(document.getElementById('n1').value===''||document.getElementById('n2').value===''){
+ document.getElementById('answer').textContent='Please enter both numbers.';
+ return;
+ }
+ if(op==='/'&&b===0){
+ document.getElementById('answer').textContent='Cannot divide by zero.';
+ return;
+ }
+ let r=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
+ document.getElementById('answer').textContent='Result: '+r;
+}
+function countWords(){
+ let t=document.getElementById('words').value;
+ let w=t.trim()?t.trim().split(/\s+/).length:0;
+ document.getElementById('count').textContent=w+' words | '+t.length+' characters';
+}
+function generate(){
+ let len=Math.max(4,Math.min(64,Number(document.getElementById('length').value)||12));
+ let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+ let p='';
+ let arr=new Uint32Array(len);
+ crypto.getRandomValues(arr);
+ for(let n of arr)p+=chars[n%chars.length];
+ document.getElementById('password').textContent=p;
+}
+function copyPassword(){
+ let p=document.getElementById('password').textContent;
+ if(p&&p!=='Your password appears here.')
+ navigator.clipboard.writeText(p).then(()=>alert('Password copied!'));
+}
+function saveNotes(){
+ localStorage.setItem('dailyHubNotes',document.getElementById('notes').value);
+ document.getElementById('saved').textContent='✓ Notes saved on this device!';
+}
+function clearNotes(){
+ document.getElementById('notes').value='';
+ localStorage.removeItem('dailyHubNotes');
+ document.getElementById('saved').textContent='Notes cleared.';
+}
+document.getElementById('notes').value=localStorage.getItem('dailyHubNotes')||'';
+</script>
+</body>
+</html>
