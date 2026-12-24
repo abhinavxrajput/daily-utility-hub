@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,137 +6,157 @@
 <title>Daily Utility Hub</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- padding:22px;
- background:#090711;
- color:#fff;
- font-family:Arial,sans-serif;
-}
-header{text-align:center;padding:25px 0}
-header h1{font-size:30px;color:#b58aff;margin:8px}
+body{margin:0;padding:20px;background:#090711;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:20px 0}
+header h1{color:#b58aff}
 header p{color:#aaa}
-.tag{color:#c5a5ff;font-size:13px}
 .container{max-width:650px;margin:auto}
-.card{
- background:#171322;
- border:1px solid #35264d;
- border-radius:18px;
- padding:20px;
- margin:18px 0;
- box-shadow:0 5px 20px #0005;
-}
+.card{background:#171322;border:1px solid #35264d;border-radius:16px;padding:20px;margin:18px 0}
 h2{font-size:19px;color:#c6a3ff;margin-top:0}
-input,textarea{
- width:100%;padding:13px;margin:9px 0;
- background:#0d0a16;color:white;
- border:1px solid #493568;border-radius:10px;
- font-size:15px;outline:none;
-}
-textarea{min-height:110px;resize:vertical}
-button{
- background:linear-gradient(120deg,#7639d8,#ad65ff);
- border:0;color:white;padding:12px 17px;
- border-radius:10px;font-weight:bold;
- margin:5px 3px;cursor:pointer;
-}
-button:active{opacity:.8}
-.result{
- background:#0c0914;padding:13px;
- border-radius:10px;color:#d4baff;
- overflow-wrap:anywhere;margin-top:10px;
-}
-footer{text-align:center;color:#777;padding:25px}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;background:#0d0a16;color:white;border:1px solid #493568;border-radius:9px;font-size:15px}
+button{background:linear-gradient(120deg,#7639d8,#ad65ff);border:0;color:white;padding:12px 17px;border-radius:9px;font-size:15px;cursor:pointer;margin:5px 0}
+.result{color:#c6a3ff;margin-top:12px;word-break:break-word}
+#qrcode{margin-top:15px;background:white;padding:10px;width:max-content}
 </style>
 </head>
 <body>
-<div class="container">
 <header>
-<div class="tag">✦ YOUR EVERYDAY TOOLKIT</div>
 <h1>Daily Utility Hub</h1>
-<p>Simple tools. Smarter everyday life.</p>
+<p>Your everyday tools in one place ✨</p>
 </header>
+<div class="container">
 
 <div class="card">
 <h2>🧮 Quick Calculator</h2>
-<input type="number" id="n1" placeholder="First number">
-<input type="number" id="n2" placeholder="Second number">
-<button onclick="calc('+')">Add +</button>
-<button onclick="calc('-')">Subtract −</button>
-<button onclick="calc('*')">Multiply ×</button>
-<button onclick="calc('/')">Divide ÷</button>
-<div class="result" id="answer">Your result appears here.</div>
+<input id="calc" placeholder="Example: 25+10*2">
+<button onclick="calculate()">Calculate</button>
+<div class="result" id="calcResult"></div>
+</div>
+
+<div class="card">
+<h2>🎂 Age Calculator</h2>
+<input type="date" id="birth">
+<button onclick="ageCalc()">Calculate Age</button>
+<div class="result" id="ageResult"></div>
+</div>
+
+<div class="card">
+<h2>🔳 QR Code Generator</h2>
+<input id="qrText" placeholder="Enter text or website link">
+<button onclick="makeQR()">Generate QR</button>
+<div id="qrcode"></div>
+</div>
+
+<div class="card">
+<h2>📏 Unit Converter</h2>
+<input type="number" id="unitValue" placeholder="Enter value">
+<select id="unitType">
+<option value="km">Kilometers to Miles</option>
+<option value="mile">Miles to Kilometers</option>
+<option value="kg">Kilograms to Pounds</option>
+<option value="lb">Pounds to Kilograms</option>
+<option value="cm">Centimeters to Inches</option>
+<option value="inch">Inches to Centimeters</option>
+</select>
+<button onclick="convert()">Convert</button>
+<div class="result" id="unitResult"></div>
+</div>
+
+<div class="card">
+<h2>⏱️ Stopwatch</h2>
+<h2 id="watch">00:00:00</h2>
+<button onclick="startWatch()">Start</button>
+<button onclick="stopWatch()">Stop</button>
+<button onclick="resetWatch()">Reset</button>
 </div>
 
 <div class="card">
 <h2>📝 Word Counter</h2>
 <textarea id="words" placeholder="Write something..." oninput="countWords()"></textarea>
-<div class="result" id="count">0 words | 0 characters</div>
+<div class="result" id="wordResult">Words: 0 | Characters: 0</div>
 </div>
 
 <div class="card">
 <h2>🔐 Password Generator</h2>
-<input type="number" id="length" value="12" min="4" max="64" placeholder="Password length">
-<button onclick="generate()">Generate Password</button>
-<div class="result" id="password">Your password appears here.</div>
-<button onclick="copyPassword()">Copy Password</button>
+<input type="number" id="passLength" value="12" min="8" max="32">
+<button onclick="makePassword()">Generate Password</button>
+<div class="result" id="password"></div>
 </div>
 
 <div class="card">
 <h2>📒 Daily Notes</h2>
-<textarea id="notes" placeholder="Write your notes here..."></textarea>
+<textarea id="notes" placeholder="Write your notes..."></textarea>
 <button onclick="saveNotes()">Save Notes</button>
-<button onclick="clearNotes()">Clear Notes</button>
-<div class="result" id="saved">Your notes stay on this device.</div>
+<div class="result" id="noteResult"></div>
 </div>
 
-<footer>Made with ♥ | Daily Utility Hub</footer>
 </div>
 
 <script>
-function calc(op){
- let a=Number(document.getElementById('n1').value);
- let b=Number(document.getElementById('n2').value);
- if(document.getElementById('n1').value===''||document.getElementById('n2').value===''){
- document.getElementById('answer').textContent='Please enter both numbers.';
- return;
- }
- if(op==='/'&&b===0){
- document.getElementById('answer').textContent='Cannot divide by zero.';
- return;
- }
- let r=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b;
- document.getElementById('answer').textContent='Result: '+r;
+function calculate(){
+try{
+let x=document.getElementById('calc').value;
+if(!/^[0-9+\-*/().\s]+$/.test(x))throw Error();
+document.getElementById('calcResult').innerText="Result: "+Function('"use strict";return ('+x+')')();
+}catch(e){document.getElementById('calcResult').innerText="Invalid calculation";}
 }
+
+function ageCalc(){
+let d=new Date(document.getElementById('birth').value);
+let now=new Date();
+if(!document.getElementById('birth').value||d>now){ageResult.innerText="Please enter a valid date.";return;}
+let y=now.getFullYear()-d.getFullYear();
+let m=now.getMonth()-d.getMonth();
+let day=now.getDate()-d.getDate();
+if(day<0){m--;day+=new Date(now.getFullYear(),now.getMonth(),0).getDate();}
+if(m<0){y--;m+=12;}
+ageResult.innerText=`Age: ${y} years, ${m} months, ${day} days`;
+}
+
+function makeQR(){
+let t=encodeURIComponent(qrText.value.trim());
+if(!t){qrcode.innerHTML="Enter some text first.";return;}
+qrcode.innerHTML='<img alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+t+'">';
+}
+
+function convert(){
+let v=Number(unitValue.value),type=unitType.value;
+if(unitValue.value===""){unitResult.innerText="Enter a value.";return;}
+let factors={km:0.621371,mile:1.60934,kg:2.20462,lb:0.453592,cm:0.393701,inch:2.54};
+let result=type==="km"||type==="kg"||type==="cm"?v*factors[type]:v/factors[type];
+unitResult.innerText="Result: "+result.toFixed(3);
+}
+
+let seconds=0,timer=null;
+function showWatch(){
+let h=String(Math.floor(seconds/3600)).padStart(2,'0');
+let m=String(Math.floor(seconds%3600/60)).padStart(2,'0');
+let s=String(seconds%60).padStart(2,'0');
+watch.innerText=`${h}:${m}:${s}`;
+}
+function startWatch(){if(!timer)timer=setInterval(()=>{seconds++;showWatch();},1000);}
+function stopWatch(){clearInterval(timer);timer=null;}
+function resetWatch(){stopWatch();seconds=0;showWatch();}
+
 function countWords(){
- let t=document.getElementById('words').value;
- let w=t.trim()?t.trim().split(/\s+/).length:0;
- document.getElementById('count').textContent=w+' words | '+t.length+' characters';
+let t=words.value.trim();
+let w=t?t.split(/\s+/).length:0;
+wordResult.innerText=`Words: ${w} | Characters: ${words.value.length}`;
 }
-function generate(){
- let len=Math.max(4,Math.min(64,Number(document.getElementById('length').value)||12));
- let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
- let p='';
- let arr=new Uint32Array(len);
- crypto.getRandomValues(arr);
- for(let n of arr)p+=chars[n%chars.length];
- document.getElementById('password').textContent=p;
+
+function makePassword(){
+let chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+let len=Math.max(8,Math.min(32,Number(passLength.value)||12));
+let arr=new Uint32Array(len);
+crypto.getRandomValues(arr);
+password.innerText=Array.from(arr,n=>chars[n%chars.length]).join('');
 }
-function copyPassword(){
- let p=document.getElementById('password').textContent;
- if(p&&p!=='Your password appears here.')
- navigator.clipboard.writeText(p).then(()=>alert('Password copied!'));
-}
+
 function saveNotes(){
- localStorage.setItem('dailyHubNotes',document.getElementById('notes').value);
- document.getElementById('saved').textContent='✓ Notes saved on this device!';
+localStorage.setItem('dailyNotes',notes.value);
+noteResult.innerText="Notes saved on this device!";
 }
-function clearNotes(){
- document.getElementById('notes').value='';
- localStorage.removeItem('dailyHubNotes');
- document.getElementById('saved').textContent='Notes cleared.';
-}
-document.getElementById('notes').value=localStorage.getItem('dailyHubNotes')||'';
+notes.value=localStorage.getItem('dailyNotes')||"";
 </script>
 </body>
 </html>
